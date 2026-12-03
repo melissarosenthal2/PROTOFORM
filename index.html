@@ -79,27 +79,29 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 29% 27% 27% 1fr auto;
+    grid-template-columns: 29% 27% 27% 1fr;
     color: var(--muted);
     cursor: pointer;
     transition: color 0.15s;
   }
   .row > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 12px; }
-  .row > span:last-child { padding-right: 0; text-align: right; }
   .row:hover { color: var(--ink); }
   .row a:hover { text-decoration: underline; }
 
-  /* ---------- Hover image ---------- */
+  /* ---------- Hover image ----------
+     Always shows in the same spot: right side of the screen,
+     vertically centred. Change top/right/width/height to move it. */
   .preview {
     position: fixed;
-    top: 0; left: 0;
+    top: 50%;
+    right: var(--pad);
     width: 420px;
     height: 420px;
+    transform: translateY(-50%);
     pointer-events: none;
     z-index: 5;
     opacity: 0;
     transition: opacity 0.2s;
-    will-change: transform;
   }
   .preview.visible { opacity: 1; }
   .preview img, .preview video {
@@ -115,7 +117,7 @@
     .tagline { font-size: 12px; }
     .slideshow { height: 60vh; }
     .row { grid-template-columns: 1fr auto; padding: 6px 0; border-bottom: 1px solid #eee; }
-    .row > .client, .row > .type, .row > .dl { display: none; }
+    .row > .client, .row > .type { display: none; }
     .preview { display: none; }
   }
 </style>
@@ -176,32 +178,32 @@
      `img` to its path. Images, GIFs and videos all work.
      ========================================================= */
   const PROJECTS = [
-    { title: "Signal Markers",       client: "City Expo 27",      type: "Object",               year: 2025, img: "" },
-    { title: "Deconstructing Icons", client: "Northline",         type: "Object",               year: 2025, img: "" },
-    { title: "La Forma",             client: "Atelier Rossi",     type: "Object",               year: 2025, img: "" },
-    { title: "A Book in 4 Seasons",  client: "Field Studio",      type: "Art Direction",        year: 2025, img: "" },
-    { title: "Hello Liesl",          client: "Atelier Rossi",     type: "Art Direction, Space", year: 2025, img: "" },
-    { title: "Salone Pavilion",      client: "Self Initiated",    type: "Space",                year: 2024, img: "" },
-    { title: "Lounge 312 Extended",  client: "Private Collector", type: "Object",               year: 2024, img: "" },
-    { title: "Zoom Rug",             client: "Bottone",           type: "Object",               year: 2024, img: "" },
-    { title: "AL13",                 client: "Dante – Goods",     type: "Object",               year: 2023, img: "" },
-    { title: "Hold On",              client: "Dante – Goods",     type: "Object",               year: 2023, img: "" },
-    { title: "Endless Bread",        client: "Field Studio",      type: "Art Direction",        year: 2023, img: "" },
-    { title: "Tractor Chair",        client: "Field Studio",      type: "Object",               year: 2023, img: "" },
-    { title: "Farm Project",         client: "Hofgut Weiler",     type: "Space",                year: 2023, img: "" },
-    { title: "Waiting Room",         client: "Gallery Ost",       type: "Space",                year: 2023, img: "" },
-    { title: "No Nightlife",         client: "Wagenhalle",        type: "Art Direction, Space", year: 2023, img: "" },
-    { title: "Workshop Collection",  client: "Werkstatt 9",       type: "Object",               year: 2022, img: "" },
-    { title: "Lounge 312",           client: "Self Initiated",    type: "Object",               year: 2021, img: "" },
-    { title: "Endless Garden",       client: "American Gardens",  type: "Space",                year: 2021, img: "" },
-    { title: "Concept Office",       client: "Simona & Co.",      type: "Object",               year: 2021, img: "" },
-    { title: "Yellow Wall",          client: "8-Minutes",         type: "Art Direction, Space", year: 2021, img: "" },
-    { title: "Work Table",           client: "8-Minutes",         type: "Object",               year: 2021, img: "" },
-    { title: "Stair Shelf",          client: "8-Minutes",         type: "Object",               year: 2021, img: "" },
-    { title: "Pixel Chair",          client: "Self Initiated",    type: "Object",               year: 2020, img: "" },
-    { title: "The One Dollar Glasses", client: "Self Initiated",  type: "Object",               year: 2020, img: "" },
-    { title: "Glasses System",       client: "One Dollar e.V.",   type: "Object, System",       year: 2019, img: "" },
-    { title: "Please Stand Up",      client: "Self Initiated",    type: "Object",               year: 2019, img: "" },
+    { title: "Signal Markers",       client: "City Expo 27",      type: "Object",               year: 2025, img: "media/projects/original_055e252482381869b61d27b80a51f1f5.webp" },
+    { title: "Deconstructing Icons", client: "Northline",         type: "Object",               year: 2025, img: "media/projects/original_3efb7c639a393d07871f1226d00d04f2.webp" },
+    { title: "La Forma",             client: "Atelier Rossi",     type: "Object",               year: 2025, img: "media/projects/original_7dca06774de92ee778ebf37ac3a6ca8c.jpg" },
+    { title: "A Book in 4 Seasons",  client: "Field Studio",      type: "Art Direction",        year: 2025, img: "media/projects/original_9d56f590846324e54679cd950bb70345.webp" },
+    { title: "Hello Liesl",          client: "Atelier Rossi",     type: "Art Direction, Space", year: 2025, img: "media/projects/original_f7960ffd7b5fb4bcf187f78812f9e3c3.webp" },
+    { title: "Salone Pavilion",      client: "Self Initiated",    type: "Space",                year: 2024, img: "media/projects/original_055e252482381869b61d27b80a51f1f5.webp" },
+    { title: "Lounge 312 Extended",  client: "Private Collector", type: "Object",               year: 2024, img: "media/projects/original_3efb7c639a393d07871f1226d00d04f2.webp" },
+    { title: "Zoom Rug",             client: "Bottone",           type: "Object",               year: 2024, img: "media/projects/original_7dca06774de92ee778ebf37ac3a6ca8c.jpg" },
+    { title: "AL13",                 client: "Dante – Goods",     type: "Object",               year: 2023, img: "media/projects/original_9d56f590846324e54679cd950bb70345.webp" },
+    { title: "Hold On",              client: "Dante – Goods",     type: "Object",               year: 2023, img: "media/projects/original_f7960ffd7b5fb4bcf187f78812f9e3c3.webp" },
+    { title: "Endless Bread",        client: "Field Studio",      type: "Art Direction",        year: 2023, img: "media/projects/original_055e252482381869b61d27b80a51f1f5.webp" },
+    { title: "Tractor Chair",        client: "Field Studio",      type: "Object",               year: 2023, img: "media/projects/original_3efb7c639a393d07871f1226d00d04f2.webp" },
+    { title: "Farm Project",         client: "Hofgut Weiler",     type: "Space",                year: 2023, img: "media/projects/original_7dca06774de92ee778ebf37ac3a6ca8c.jpg" },
+    { title: "Waiting Room",         client: "Gallery Ost",       type: "Space",                year: 2023, img: "media/projects/original_9d56f590846324e54679cd950bb70345.webp" },
+    { title: "No Nightlife",         client: "Wagenhalle",        type: "Art Direction, Space", year: 2023, img: "media/projects/original_f7960ffd7b5fb4bcf187f78812f9e3c3.webp" },
+    { title: "Workshop Collection",  client: "Werkstatt 9",       type: "Object",               year: 2022, img: "media/projects/original_055e252482381869b61d27b80a51f1f5.webp" },
+    { title: "Lounge 312",           client: "Self Initiated",    type: "Object",               year: 2021, img: "media/projects/original_3efb7c639a393d07871f1226d00d04f2.webp" },
+    { title: "Endless Garden",       client: "American Gardens",  type: "Space",                year: 2021, img: "media/projects/original_7dca06774de92ee778ebf37ac3a6ca8c.jpg" },
+    { title: "Concept Office",       client: "Simona & Co.",      type: "Object",               year: 2021, img: "media/projects/original_9d56f590846324e54679cd950bb70345.webp" },
+    { title: "Yellow Wall",          client: "8-Minutes",         type: "Art Direction, Space", year: 2021, img: "media/projects/original_f7960ffd7b5fb4bcf187f78812f9e3c3.webp" },
+    { title: "Work Table",           client: "8-Minutes",         type: "Object",               year: 2021, img: "media/projects/original_055e252482381869b61d27b80a51f1f5.webp" },
+    { title: "Stair Shelf",          client: "8-Minutes",         type: "Object",               year: 2021, img: "media/projects/original_3efb7c639a393d07871f1226d00d04f2.webp" },
+    { title: "Pixel Chair",          client: "Self Initiated",    type: "Object",               year: 2020, img: "media/projects/original_7dca06774de92ee778ebf37ac3a6ca8c.jpg" },
+    { title: "The One Dollar Glasses", client: "Self Initiated",  type: "Object",               year: 2020, img: "media/projects/original_9d56f590846324e54679cd950bb70345.webp" },
+    { title: "Glasses System",       client: "One Dollar e.V.",   type: "Object, System",       year: 2019, img: "media/projects/original_f7960ffd7b5fb4bcf187f78812f9e3c3.webp" },
+    { title: "Please Stand Up",      client: "Self Initiated",    type: "Object",               year: 2019, img: "media/projects/original_055e252482381869b61d27b80a51f1f5.webp" },
   ];
 
   /* ---------- helpers ---------- */
@@ -265,7 +267,6 @@
   const projects = PROJECTS.map((p, i) => ({
     ...p,
     img: p.img || placeholder("project-" + i, 840, 840),
-    download: p.download || "#",
   }));
 
   // Build one media element per project up front so hovering is instant
@@ -277,18 +278,7 @@
       <span class="client">${p.client}</span>
       <span class="type">${p.type}</span>
       <span class="year">${p.year}</span>
-      <span class="dl"><a href="${p.download}" download>Download</a></span>
     </li>`).join("");
-
-  let mx = innerWidth / 2, my = innerHeight / 2, x = mx, y = my;
-  const W = 420, H = 420;
-  addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; });
-  (function follow() {
-    x += (mx - x) * 0.15;
-    y += (my - y) * 0.15;
-    preview.style.transform = `translate(${x - W / 2}px, ${y - H / 2}px)`;
-    requestAnimationFrame(follow);
-  })();
 
   let shown = -1;
   list.addEventListener("mouseover", e => {
