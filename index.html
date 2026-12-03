@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PROTOFORM — Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --accent: #e3001b;
+    --muted: #9a9a9a;
+    --ink: #111;
+    --pad: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; color: var(--ink); }
+  body {
+    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.38;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 14px var(--pad);
+    z-index: 10;
+    pointer-events: none;
+  }
+  header a { pointer-events: auto; }
+  .logo {
+    font-family: "Space Mono", "Courier New", monospace;
+    font-weight: 700;
+    font-size: 38px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+  .tagline {
+    font-family: "Space Mono", "Courier New", monospace;
+    font-size: 17px;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+  }
+
+  /* ---------- Slideshow ---------- */
+  .slideshow {
+    position: relative;
+    height: 720px;
+    max-height: 90vh;
+    overflow: hidden;
+    background: #e6e6e6;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .slide.active { opacity: 1; }
+  .slide img, .slide video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ---------- Project index ---------- */
+  .index {
+    padding: 34px var(--pad) 80px;
+    list-style: none;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 29% 27% 27% 1fr auto;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .row > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 12px; }
+  .row > span:last-child { padding-right: 0; text-align: right; }
+  .row:hover { color: var(--ink); }
+  .row a:hover { text-decoration: underline; }
+
+  /* ---------- Hover image ---------- */
+  .preview {
+    position: fixed;
+    top: 0; left: 0;
+    width: 420px;
+    height: 420px;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.2s;
+    will-change: transform;
+  }
+  .preview.visible { opacity: 1; }
+  .preview img, .preview video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;   /* shows the whole image, no cropping */
+    display: block;
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 760px) {
+    .logo { font-size: 26px; }
+    .tagline { font-size: 12px; }
+    .slideshow { height: 60vh; }
+    .row { grid-template-columns: 1fr auto; padding: 6px 0; border-bottom: 1px solid #eee; }
+    .row > .client, .row > .type, .row > .dl { display: none; }
+    .preview { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo">PROTOFORM</a>
+  <a href="#" class="tagline">DESIGN STUDIO</a>
+</header>
+
+<section class="slideshow" id="slideshow"></section>
+
+<ul class="index" id="index"></ul>
+
+<div class="preview" id="preview"></div>
+
+<script>
+  /* =========================================================
+     1) SLIDESHOW
+     Put your files in the media/slideshow folder and list them
+     here, in the order you want. Images, GIFs and videos
+     (.mp4 / .webm / .mov) all work. Videos play muted and
+     move to the next slide when they finish.
+     ========================================================= */
+  const SLIDES = [
+    // From Figma: CONTENT MOODBOARD_R1, in board order (left to right, top to bottom)
+    "media/slideshow/01.jpg",
+    "media/slideshow/02.jpg",
+    "media/slideshow/03.jpg",
+    "media/slideshow/04.jpg",
+    "media/slideshow/05.jpg",
+    "media/slideshow/06.jpg",
+    "media/slideshow/07.gif",
+    "media/slideshow/08.jpg",
+    "media/slideshow/09.gif",
+    "media/slideshow/10.jpg",
+    "media/slideshow/11.jpg",
+    "media/slideshow/12.jpg",
+    "media/slideshow/13.jpg",
+    "media/slideshow/14.jpg",
+    "media/slideshow/15.jpg",
+    "media/slideshow/16.jpg",
+    "media/slideshow/17.jpg",
+    "media/slideshow/18.jpg",
+    "media/slideshow/19.jpg",
+    "media/slideshow/20.jpg",
+    "media/slideshow/21.jpg",
+    "media/slideshow/22.jpg",
+    "media/slideshow/23.jpg",
+    "media/slideshow/24.jpg",
+  ];
+  const SECONDS_PER_IMAGE = 5;
+
+  /* =========================================================
+     2) PROJECTS
+     Put each project's hover image in media/projects and set
+     `img` to its path. Images, GIFs and videos all work.
+     ========================================================= */
+  const PROJECTS = [
+    { title: "Signal Markers",       client: "City Expo 27",      type: "Object",               year: 2025, img: "" },
+    { title: "Deconstructing Icons", client: "Northline",         type: "Object",               year: 2025, img: "" },
+    { title: "La Forma",             client: "Atelier Rossi",     type: "Object",               year: 2025, img: "" },
+    { title: "A Book in 4 Seasons",  client: "Field Studio",      type: "Art Direction",        year: 2025, img: "" },
+    { title: "Hello Liesl",          client: "Atelier Rossi",     type: "Art Direction, Space", year: 2025, img: "" },
+    { title: "Salone Pavilion",      client: "Self Initiated",    type: "Space",                year: 2024, img: "" },
+    { title: "Lounge 312 Extended",  client: "Private Collector", type: "Object",               year: 2024, img: "" },
+    { title: "Zoom Rug",             client: "Bottone",           type: "Object",               year: 2024, img: "" },
+    { title: "AL13",                 client: "Dante – Goods",     type: "Object",               year: 2023, img: "" },
+    { title: "Hold On",              client: "Dante – Goods",     type: "Object",               year: 2023, img: "" },
+    { title: "Endless Bread",        client: "Field Studio",      type: "Art Direction",        year: 2023, img: "" },
+    { title: "Tractor Chair",        client: "Field Studio",      type: "Object",               year: 2023, img: "" },
+    { title: "Farm Project",         client: "Hofgut Weiler",     type: "Space",                year: 2023, img: "" },
+    { title: "Waiting Room",         client: "Gallery Ost",       type: "Space",                year: 2023, img: "" },
+    { title: "No Nightlife",         client: "Wagenhalle",        type: "Art Direction, Space", year: 2023, img: "" },
+    { title: "Workshop Collection",  client: "Werkstatt 9",       type: "Object",               year: 2022, img: "" },
+    { title: "Lounge 312",           client: "Self Initiated",    type: "Object",               year: 2021, img: "" },
+    { title: "Endless Garden",       client: "American Gardens",  type: "Space",                year: 2021, img: "" },
+    { title: "Concept Office",       client: "Simona & Co.",      type: "Object",               year: 2021, img: "" },
+    { title: "Yellow Wall",          client: "8-Minutes",         type: "Art Direction, Space", year: 2021, img: "" },
+    { title: "Work Table",           client: "8-Minutes",         type: "Object",               year: 2021, img: "" },
+    { title: "Stair Shelf",          client: "8-Minutes",         type: "Object",               year: 2021, img: "" },
+    { title: "Pixel Chair",          client: "Self Initiated",    type: "Object",               year: 2020, img: "" },
+    { title: "The One Dollar Glasses", client: "Self Initiated",  type: "Object",               year: 2020, img: "" },
+    { title: "Glasses System",       client: "One Dollar e.V.",   type: "Object, System",       year: 2019, img: "" },
+    { title: "Please Stand Up",      client: "Self Initiated",    type: "Object",               year: 2019, img: "" },
+  ];
+
+  /* ---------- helpers ---------- */
+  const isVideo = src => /\.(mp4|webm|mov|m4v)(\?|$)/i.test(src);
+  function mediaEl(src) {
+    if (isVideo(src)) {
+      const v = document.createElement("video");
+      Object.assign(v, { src, muted: true, playsInline: true, preload: "auto" });
+      v.setAttribute("muted", "");
+      v.setAttribute("playsinline", "");
+      return v;
+    }
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "";
+    return img;
+  }
+  // Placeholders until you add your own files
+  const placeholder = (seed, w, h) => `https://picsum.photos/seed/${seed}/${w}/${h}?grayscale`;
+
+  /* ---------- slideshow ---------- */
+  const show = document.getElementById("slideshow");
+  const slideSrcs = SLIDES.length ? SLIDES : [1, 2, 3, 4].map(n => placeholder("hero-" + n, 1800, 1100));
+  const slides = slideSrcs.map(src => {
+    const wrap = document.createElement("div");
+    wrap.className = "slide";
+    wrap.appendChild(mediaEl(src));
+    show.appendChild(wrap);
+    return wrap;
+  });
+
+  let current = -1, timer = null;
+  function goTo(n) {
+    clearTimeout(timer);
+    const prev = slides[current];
+    if (prev) {
+      prev.classList.remove("active");
+      const pv = prev.querySelector("video");
+      if (pv) pv.pause();
+    }
+    current = (n + slides.length) % slides.length;
+    const slide = slides[current];
+    slide.classList.add("active");
+
+    const video = slide.querySelector("video");
+    if (video) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+      if (slides.length > 1) video.onended = () => goTo(current + 1);
+      else video.loop = true;
+    } else if (slides.length > 1) {
+      timer = setTimeout(() => goTo(current + 1), SECONDS_PER_IMAGE * 1000);
+    }
+  }
+  goTo(0);
+
+  /* ---------- project index + hover image ---------- */
+  const list = document.getElementById("index");
+  const preview = document.getElementById("preview");
+
+  const projects = PROJECTS.map((p, i) => ({
+    ...p,
+    img: p.img || placeholder("project-" + i, 840, 840),
+    download: p.download || "#",
+  }));
+
+  // Build one media element per project up front so hovering is instant
+  const previewEls = projects.map(p => mediaEl(p.img));
+
+  list.innerHTML = projects.map((p, i) => `
+    <li class="row" data-i="${i}">
+      <span class="title">${p.title}</span>
+      <span class="client">${p.client}</span>
+      <span class="type">${p.type}</span>
+      <span class="year">${p.year}</span>
+      <span class="dl"><a href="${p.download}" download>Download</a></span>
+    </li>`).join("");
+
+  let mx = innerWidth / 2, my = innerHeight / 2, x = mx, y = my;
+  const W = 420, H = 420;
+  addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; });
+  (function follow() {
+    x += (mx - x) * 0.15;
+    y += (my - y) * 0.15;
+    preview.style.transform = `translate(${x - W / 2}px, ${y - H / 2}px)`;
+    requestAnimationFrame(follow);
+  })();
+
+  let shown = -1;
+  list.addEventListener("mouseover", e => {
+    const row = e.target.closest(".row");
+    if (!row) return;
+    const i = +row.dataset.i;
+    if (i !== shown) {
+      preview.replaceChildren(previewEls[i]);
+      const v = previewEls[i];
+      if (v.tagName === "VIDEO") { v.loop = true; v.play().catch(() => {}); }
+      shown = i;
+    }
+    preview.classList.add("visible");
+  });
+  list.addEventListener("mouseleave", () => {
+    preview.classList.remove("visible");
+    const v = preview.querySelector("video");
+    if (v) v.pause();
+    shown = -1;
+  });
+</script>
+</body>
+</html>
