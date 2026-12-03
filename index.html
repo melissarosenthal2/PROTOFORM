@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 <style>
   :root {
+    --tap-size: 90px;   /* height of the tapped image on phones */
     --accent: #e3001b;
     --muted: #9a9a9a;
     --ink: #111;
@@ -119,6 +120,30 @@
     .row { grid-template-columns: 1fr auto; padding: 6px 0; border-bottom: 1px solid #eee; }
     .row > .client, .row > .type { display: none; }
     .preview { display: none; }
+    .row:hover { color: var(--muted); }
+  }
+
+  /* ---------- Tap image (phones / touch screens) ----------
+     Tapping a project shows a small image on the right of that
+     line, overlapping the text. Tap again to close; tap another
+     project to switch. Change --tap-size at the top to resize it. */
+  .row { position: relative; -webkit-tap-highlight-color: transparent; }
+  .m-preview {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .m-preview.visible { display: block; }
+  .m-preview img, .m-preview video {
+    height: var(--tap-size);
+    width: auto;
+    max-width: 60vw;
+    object-fit: contain;
+    display: block;
   }
 </style>
 </head>
@@ -280,8 +305,41 @@
       <span class="year">${p.year}</span>
     </li>`).join("");
 
+  // Phones and touch screens get tap-to-open instead of hover
+  const tapMode = matchMedia("(hover: none), (max-width: 760px)");
+  const mPreview = document.createElement("div");
+  mPreview.className = "m-preview";
+  let opened = -1;
+
+  function closeTap() {
+    const v = mPreview.querySelector("video");
+    if (v) v.pause();
+    mPreview.classList.remove("visible");
+    mPreview.replaceChildren();
+    list.querySelectorAll(".row.open").forEach(r => r.classList.remove("open"));
+    opened = -1;
+  }
+
+  list.addEventListener("click", e => {
+    if (!tapMode.matches) return;
+    const row = e.target.closest(".row");
+    if (!row) return;
+    const i = +row.dataset.i;
+    if (i === opened) { closeTap(); return; }   // same line again: close
+    closeTap();                                 // another line: switch
+    const el = previewEls[i];
+    mPreview.replaceChildren(el);
+    if (el.tagName === "VIDEO") { el.loop = true; el.play().catch(() => {}); }
+    row.appendChild(mPreview);
+    mPreview.classList.add("visible");
+    row.classList.add("open");
+    opened = i;
+  });
+  tapMode.addEventListener("change", () => { closeTap(); shown = -1; });
+
   let shown = -1;
   list.addEventListener("mouseover", e => {
+    if (tapMode.matches) return;
     const row = e.target.closest(".row");
     if (!row) return;
     const i = +row.dataset.i;
